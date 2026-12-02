@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pestle — IB question grinder</title>
+  <meta name="description" content="Practise IB exam-style questions by topic, with markschemes and examiners' reports. Fast, mobile friendly, no trackers.">
+  <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/app.css">
+  <script>
+    // Apply the saved theme before first paint to avoid a flash.
+    try { const t = localStorage.getItem('pestle:theme'); if (t) document.documentElement.dataset.theme = t; } catch {}
+  </script>
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <a class="skip" href="#list">Skip to questions</a>
+
+  <header class="topbar">
+    <button class="icon-btn only-narrow" id="filters-btn" aria-label="Filters" aria-controls="filters" aria-expanded="false">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 5h18M6 12h12M10 19h4"/></svg>
+    </button>
+    <a class="brand" href="./" aria-label="Pestle home">
+      <img src="favicon.svg" alt="" width="26" height="26"><span>Pestle</span>
+    </a>
+    <button class="bank-btn" id="bank-btn" aria-haspopup="dialog">
+      <span id="bank-name">Choose a question bank</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+    <label class="search" id="search-wrap" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="search" type="search" placeholder="Search questions" autocomplete="off" enterkeyhint="search">
+    </label>
+    <div class="topbar-end">
+      <button class="pill-btn" id="pdf-btn" hidden>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M7 14h10v7H7z"/></svg>
+        <span class="wide-only">Print / PDF</span><span class="badge" id="pdf-count">0</span>
+      </button>
+      <button class="icon-btn" id="theme-btn" aria-label="Toggle dark mode">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg>
+      </button>
+      <button class="icon-btn" id="help-btn" aria-label="Help">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6V14M12 17.5v.01"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="layout" id="layout">
+    <aside class="filters" id="filters" aria-label="Filters" hidden>
+      <div class="filters-head only-narrow">
+        <h2>Filters</h2>
+        <button class="icon-btn" data-close-filters aria-label="Close filters"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <div class="filters-scroll">
+        <section class="fgroup">
+          <h3>Paper</h3>
+          <div class="chips" id="paper-chips"></div>
+        </section>
+        <section class="fgroup">
+          <h3>Level</h3>
+          <div class="chips" id="level-chips"></div>
+        </section>
+        <section class="fgroup" id="year-group">
+          <h3>Exam session</h3>
+          <div class="row">
+            <select id="year-from" aria-label="From year"></select>
+            <span>to</span>
+            <select id="year-to" aria-label="To year"></select>
+          </div>
+        </section>
+        <section class="fgroup">
+          <div class="fgroup-head">
+            <h3>Topics</h3>
+            <button class="link-btn" id="topics-clear">Clear</button>
+          </div>
+          <div class="topic-tree" id="topic-tree"></div>
+        </section>
+        <section class="fgroup">
+          <h3>Show</h3>
+          <label class="check"><input type="checkbox" id="hide-done"> Hide questions marked done</label>
+          <label class="check"><input type="checkbox" id="only-pdf"> Only questions added to PDF</label>
+          <div class="row">
+            <label for="sort">Order</label>
+            <select id="sort">
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="shuffle">Shuffle</option>
+              <option value="bank">Bank order</option>
+            </select>
+          </div>
+        </section>
+      </div>
+      <div class="filters-foot only-narrow">
+        <button class="btn primary block" data-close-filters>Show <span id="filters-count">0</span> questions</button>
+      </div>
+    </aside>
+    <div class="scrim" id="scrim" hidden></div>
+
+    <main class="list" id="list" tabindex="-1">
+      <section class="welcome" id="welcome">
+        <h1>Grind IB questions, <em>fast</em>.</h1>
+        <p>Pick a question bank, filter by topic, paper and level, and check answers against the markscheme as you go. Works on your phone. No trackers, no accounts.</p>
+        <div class="bank-grid" id="bank-grid"></div>
+        <p class="fineprint">Question data comes from <a href="https://pirateib.sh" rel="noopener" target="_blank">pirateIB</a>'s Mortar &amp; Pestle and is downloaded straight from their server. Each bank is saved on your device after the first download.</p>
+      </section>
+
+      <section class="loading" id="loading" hidden aria-live="polite">
+        <div class="mortar" aria-hidden="true"></div>
+        <p id="loading-text">Downloading</p>
+        <div class="bar"><div id="loading-bar"></div></div>
+        <p class="fineprint" id="loading-detail"></p>
+      </section>
+
+      <div class="results-bar" id="results-bar" hidden>
+        <span id="results-count"></span>
+        <div class="results-actions">
+          <button class="link-btn" id="add-all">Add all to PDF</button>
+          <button class="link-btn" id="random-one">Random question</button>
+        </div>
+      </div>
+      <div class="update-note" id="update-note" hidden>
+        This bank was updated by pirateIB. <button class="link-btn" id="update-btn">Download the new version</button>
+      </div>
+      <div id="cards"></div>
+      <div id="sentinel" aria-hidden="true"></div>
+      <p class="empty" id="empty" hidden>No questions match these filters.</p>
+    </main>
+
+    <aside class="answer" id="answer" hidden aria-label="Answers">
+      <div class="answer-head">
+        <div class="tabs" role="tablist">
+          <button role="tab" id="tab-ms" aria-selected="true">Markscheme</button>
+          <button role="tab" id="tab-er" aria-selected="false">Examiners' report</button>
+        </div>
+        <button class="icon-btn" id="answer-close" aria-label="Close answers"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+      </div>
+      <p class="answer-for" id="answer-for"></p>
+      <div class="answer-body qhtml" id="answer-body"></div>
+    </aside>
+  </div>
+
+  <dialog id="bank-dialog" class="sheet">
+    <div class="dialog-head">
+      <h2>Choose a question bank</h2>
+      <button class="icon-btn" value="cancel" formmethod="dialog" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="bank-grid" id="bank-grid-dialog"></div>
+  </dialog>
+
+  <dialog id="pdf-dialog" class="sheet">
+    <div class="dialog-head">
+      <h2>Print or save as PDF</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p id="pdf-summary"></p>
+    <ol class="pdf-list" id="pdf-list"></ol>
+    <fieldset class="pdf-opts">
+      <label class="check"><input type="checkbox" id="pdf-ms" checked> Include markschemes (at the end)</label>
+      <label class="check"><input type="checkbox" id="pdf-er"> Include examiners' reports</label>
+      <label class="check"><input type="checkbox" id="pdf-ids" checked> Show question IDs</label>
+    </fieldset>
+    <div class="dialog-foot">
+      <button class="btn" id="pdf-clear">Clear list</button>
+      <button class="btn primary" id="pdf-go">Print / Save PDF</button>
+    </div>
+  </dialog>
+
+  <dialog id="help-dialog" class="sheet">
+    <div class="dialog-head">
+      <h2>Help</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="prose">
+      <h3>How do I use it?</h3>
+      <p>Pick a bank, then narrow it down with the filters (on a phone, tap the filter icon at the top left). Open a question's markscheme to check your answer, mark it <strong>done</strong> to hide it next time, and add questions to the PDF list to print your own test.</p>
+      <h3>Keyboard shortcuts</h3>
+      <ul>
+        <li><kbd>/</kbd> search · <kbd>Esc</kbd> close panels</li>
+        <li><kbd>j</kbd>/<kbd>k</kbd> next / previous question · <kbd>m</kbd> markscheme · <kbd>d</kbd> mark done · <kbd>p</kbd> add to PDF</li>
+      </ul>
+      <h3>Why is the first load slow?</h3>
+      <p>Banks are single files of 1–100 MB (pictures are embedded in them). The first download takes a moment; after that the bank is stored on your device and opens almost instantly, even offline. If pirateIB updates a bank, you'll see a note offering the new version.</p>
+      <h3>Something's wrong with a question</h3>
+      <p>Use <em>Report problem</em> on the question. It opens an email to the pirateIB team, who maintain the question data.</p>
+      <h3>Where does this come from?</h3>
+      <p>This is a fork of <a href="https://pestle.pirateib.su/" target="_blank" rel="noopener">Mortar &amp; Pestle</a> by pirateIB, rebuilt for speed and phones. Questions are loaded directly from pirateIB's servers; this site hosts only the app.</p>
+      <p><button class="link-btn" id="clear-cache">Delete downloaded banks from this device</button></p>
+    </div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div id="print-root" aria-hidden="true"></div>
+  <noscript><p class="noscript">Pestle needs JavaScript to run.</p></noscript>
+</body>
+</html>
