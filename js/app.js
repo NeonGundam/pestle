@@ -5,7 +5,15 @@ import { initMock } from './mock.js';
 const $ = (s, el = document) => el.querySelector(s);
 const PAGE = 10;
 const DONE_QUIPS = ['Ground.', 'One fewer between you and a 7.', 'Ground. Hydrate.', 'Ground. The markscheme is proud of you.', 'Ground. Only a few hundred to go.'];
-const IMG_BASE = 'https://pestle.pirateib.su/';
+// Pestle mirrors that host the question images some banks link by relative path.
+// If one is down or blocked, the next one is tried.
+const IMG_HOSTS = ['https://pestle.pirateib.su/', 'https://pestle.pirateib.sh/', 'https://pestle.pages.dev/'];
+document.addEventListener('error', (e) => {
+  const img = e.target;
+  if (img.tagName !== 'IMG' || img.dataset.path == null) return;
+  const next = Number(img.dataset.host) + 1;
+  if (next < IMG_HOSTS.length) { img.dataset.host = String(next); img.src = IMG_HOSTS[next] + img.dataset.path; }
+}, true);
 const REPORT_EMAIL ='pirateib.qfz17@aleeas.com'; // listed on pirateIB's Pestle help page
 
 /* ---------- Storage helpers (never throw) ---------- */
@@ -73,7 +81,12 @@ function clean(html) {
       el.loading = 'lazy'; el.decoding = 'async';
       // A few questions use site-relative image paths that only resolve on pirateIB's Pestle host.
       const src = el.getAttribute('src') || '';
-      if (src && !/^(data:|blob:|https?:|\/\/)/i.test(src)) el.setAttribute('src', IMG_BASE + src.replace(/^\.?\//, ''));
+      if (src && !/^(data:|blob:|https?:|\/\/)/i.test(src)) {
+        const path = src.replace(/^\.?\//, '');
+        el.dataset.path = path;
+        el.dataset.host = '0';
+        el.setAttribute('src', IMG_HOSTS[0] + path);
+      }
     }
     if (el.tagName === 'A') { el.target = '_blank'; el.rel = 'noopener'; }
   }
