@@ -1,6 +1,6 @@
 // App-shell cache so Pestle opens offline. Network first, so new versions show up right away.
 // Question banks are cached separately by js/worker.js.
-const SHELL = 'pestle-shell-v2';
+const SHELL = 'pestle-shell-v3';
 const FILES = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/worker.js', 'js/banks.js', 'js/labels.js', 'js/mock.js', 'favicon.svg', 'manifest.webmanifest'];
 
 self.addEventListener('install', (e) => {

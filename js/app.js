@@ -4,6 +4,7 @@ import { initMock } from './mock.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const PAGE = 10;
+const DONE_QUIPS = ['Ground.', 'One fewer between you and a 7.', 'Ground. Hydrate.', 'Ground. The markscheme is proud of you.', 'Ground. Only a few hundred to go.'];
 const IMG_BASE = 'https://pestle.pirateib.su/';
 const REPORT_EMAIL ='pirateib.qfz17@aleeas.com'; // listed on pirateIB's Pestle help page
 
@@ -110,14 +111,16 @@ async function savedBanks() {
 }
 async function renderBankGrids() {
   const saved = await savedBanks();
-  for (const grid of [$('#bank-grid'), $('#bank-grid-dialog')]) {
-    grid.replaceChildren(...BANKS.map((b) => {
-      const isSaved = saved.has(bankUrl(b));
-      return h('button', { class: 'bank' + (S.bank?.id === b.id ? ' current' : ''), 'data-bank': b.id },
-        h('b', {}, b.subject),
-        b.label ? h('span', {}, b.label) : null,
-        h('span', { class: 'meta' }, isSaved ? h('span', { class: 'saved' }, '✓ Saved') : `${b.mb} MB download`));
-    }));
+  const subjects = [...new Set(BANKS.map((b) => b.subject))];
+  for (const list of [$('#bank-grid'), $('#bank-grid-dialog')]) {
+    list.replaceChildren(...subjects.map((subject) => h('li', { class: 'bank-group' },
+      h('span', { class: 'bank-subject' }, subject),
+      h('div', { class: 'bank-variants' }, BANKS.filter((b) => b.subject === subject).map((b) => {
+        const isSaved = saved.has(bankUrl(b));
+        return h('button', { class: 'bank-row' + (S.bank?.id === b.id ? ' current' : ''), 'data-bank': b.id },
+          h('span', { class: 'bank-label' }, b.label || 'All questions'),
+          isSaved ? h('span', { class: 'saved' }, '✓ on device') : h('span', { class: 'size' }, `${b.mb} MB`));
+      })))));
   }
 }
 document.addEventListener('click', (e) => {
@@ -135,8 +138,9 @@ handlers.progress = ({ got, total }) => {
   if (total) bar.style.width = Math.min(100, (got / total) * 100).toFixed(1) + '%';
   $('#loading-detail').textContent = total ? `${fmtMB(got)} of ${fmtMB(total)}` : fmtMB(got);
 };
+const STATUS = { Downloading: 'Grinding…', 'Reading questions': 'Sifting the powder…' };
 handlers.status = ({ text }) => {
-  $('#loading-text').textContent = text + '…';
+  $('#loading-text').textContent = STATUS[text] || text + '…';
   if (text !== 'Downloading') { $('.loading .bar').classList.add('indeterminate'); $('#loading-detail').textContent = ''; }
 };
 handlers['update-available'] = () => ($('#update-note').hidden = false);
@@ -163,7 +167,7 @@ function loadBank(id, force = false) {
   $('#layout').classList.remove('has-bank');
   const L = $('#loading');
   L.hidden = false;
-  $('#loading-text').textContent = 'Opening…';
+  $('#loading-text').textContent = 'Fetching the mortar…';
   $('#loading-detail').textContent = '';
   $('#loading-bar').style.width = '0';
   $('.loading .bar').classList.add('indeterminate');
@@ -175,7 +179,7 @@ function loadBank(id, force = false) {
   };
   handlers.error = (m) => {
     if (token !== loadToken) return;
-    $('#loading-text').textContent = 'Couldn’t load this bank.';
+    $('#loading-text').textContent = 'The pestle slipped. Couldn’t load this bank.';
     $('#loading-detail').textContent = m.message + ' — check your connection and try again.';
     $('.loading .bar').classList.remove('indeterminate');
   };
@@ -490,7 +494,7 @@ function toggleDone(id, c) {
     const b = c.querySelector('[data-act="done"]');
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '✓ Done' : 'Mark done';
   }
-  if (on && S.f.hideDone) toast('Marked done — it’ll be hidden next time you filter');
+  if (on) toast(S.f.hideDone ? 'Ground. It’ll be hidden next time you filter.' : DONE_QUIPS[S.done.size % DONE_QUIPS.length]);
 }
 
 function togglePdf(id, c) {
@@ -661,7 +665,7 @@ $('#pdf-go').addEventListener('click', async () => {
   const block = (i, id, html) => { const d = h('div', { class: 'qhtml' }); d.append(clean(html)); return h('section', { class: 'pq' }, head(i, id), d); };
   const parts = [
     h('h1', {}, `${S.bank.subject} practice test`),
-    h('p', { class: 'sub' }, `${items.length} questions · made with Pestle`),
+    h('p', { class: 'sub' }, `${items.length} questions · ground with Pestle`),
     ...items.map((it, i) => block(i, it.id, it.q))];
   if (withMs) parts.push(h('h2', { class: 'break' }, 'Markschemes'), ...items.map((it, i) => block(i, it.id, it.ms || '<p><em>No markscheme available.</em></p>')));
   if (withEr) parts.push(h('h2', { class: 'break' }, 'Examiners’ reports'), ...items.filter((it) => it.er).map((it) => block(items.indexOf(it), it.id, it.er)));

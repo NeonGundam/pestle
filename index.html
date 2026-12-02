@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Pestle — IB question grinder</title>
-  <meta name="description" content="Practise IB exam-style questions by topic, with markschemes and examiners' reports. Fast, mobile friendly, no trackers.">
+  <meta name="description" content="IB past-paper questions by topic, with markschemes, examiners' reports and mock papers. For the grind.">
   <meta name="theme-color" content="#16130f" media="(prefers-color-scheme: dark)">
   <meta name="theme-color" content="#faf7f2" media="(prefers-color-scheme: light)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -101,15 +101,16 @@
 
     <main class="list" id="list" tabindex="-1">
       <section class="welcome" id="welcome">
-        <h1>Grind IB questions, <em>fast</em>.</h1>
-        <p>Pick a question bank, filter by topic, paper and level, and check answers against the markscheme as you go. Works on your phone. No trackers, no accounts.</p>
-        <div class="bank-grid" id="bank-grid"></div>
-        <p class="fineprint">Question data comes from <a href="https://pirateib.sh" rel="noopener" target="_blank">pirateIB</a>'s Mortar &amp; Pestle and is downloaded straight from their server. Each bank is saved on your device after the first download.</p>
+        <h1>The grind, <em>organised</em>.</h1>
+        <p>Past-paper questions sorted by topic, with the markscheme one tap away. There's a mock paper generator for when one Paper 2 a night stops feeling like enough. CAS hours not included.</p>
+        <h2 class="list-title">Pick something to grind</h2>
+        <ul class="bank-list" id="bank-grid"></ul>
+        <p class="fineprint">Questions come from <a href="https://pirateib.sh" rel="noopener" target="_blank">pirateIB</a>'s Mortar &amp; Pestle. Each bank downloads once and then stays on your device, so it opens faster than your EE supervisor replies to emails.</p>
       </section>
 
       <section class="loading" id="loading" hidden aria-live="polite">
         <div class="mortar" aria-hidden="true"></div>
-        <p id="loading-text">Downloading</p>
+        <p id="loading-text">Grinding…</p>
         <div class="bar"><div id="loading-bar"></div></div>
         <p class="fineprint" id="loading-detail"></p>
       </section>
@@ -127,7 +128,7 @@
       </div>
       <div id="cards"></div>
       <div id="sentinel" aria-hidden="true"></div>
-      <p class="empty" id="empty" hidden>No questions match these filters.</p>
+      <p class="empty" id="empty" hidden>Nothing left to grind with these filters.</p>
     </main>
 
     <aside class="answer" id="answer" hidden aria-label="Answers">
@@ -145,10 +146,10 @@
 
   <dialog id="bank-dialog" class="sheet">
     <div class="dialog-head">
-      <h2>Choose a question bank</h2>
+      <h2>Pick something to grind</h2>
       <button class="icon-btn" value="cancel" formmethod="dialog" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
-    <div class="bank-grid" id="bank-grid-dialog"></div>
+    <ul class="bank-list" id="bank-grid-dialog"></ul>
   </dialog>
 
   <dialog id="pdf-dialog" class="sheet">
@@ -213,7 +214,7 @@
     </div>
     <div class="prose">
       <h3>How do I use it?</h3>
-      <p>Pick a bank, then narrow it down with the filters (on a phone, tap the filter icon at the top left). Open a question's markscheme to check your answer, mark it <strong>done</strong> to hide it next time, and add questions to the PDF list to print your own test.</p>
+      <p>Pick a bank, then narrow it down with the filters (on a phone, tap the filter icon at the top left). Open a question's markscheme to check your answer, mark it <strong>done</strong> to hide it next time, and add questions to the PDF list to print your own test. Repeat until May.</p>
       <h3>Mock papers</h3>
       <p><em>Mock paper</em> builds a full paper of the type you pick (paper, level) from the bank. It aims for the real paper's total marks, spreads questions across topics and puts shorter questions first. Then you can print the paper and its markscheme separately. Note down the seed to make the same paper again.</p>
       <h3>Keyboard shortcuts</h3>
@@ -222,11 +223,11 @@
         <li><kbd>j</kbd>/<kbd>k</kbd> next / previous question · <kbd>m</kbd> markscheme · <kbd>d</kbd> mark done · <kbd>p</kbd> add to PDF</li>
       </ul>
       <h3>Why is the first load slow?</h3>
-      <p>Banks are single files of 1–100 MB (pictures are embedded in them). The first download takes a moment; after that the bank is stored on your device and opens almost instantly, even offline. If pirateIB updates a bank, you'll see a note offering the new version.</p>
+      <p>Banks are single files of 1–100 MB (pictures are embedded in them). The first download takes a moment (less time than a TOK essay, more than a coffee). After that the bank is stored on your device and opens almost instantly, even offline. If pirateIB updates a bank, you'll see a note offering the new version.</p>
       <h3>Something's wrong with a question</h3>
       <p>Use <em>Report problem</em> on the question. It opens an email to the pirateIB team, who maintain the question data.</p>
       <h3>Where does this come from?</h3>
-      <p>This is a fork of <a href="https://pestle.pirateib.su/" target="_blank" rel="noopener">Mortar &amp; Pestle</a> by pirateIB, rebuilt for speed and phones. Questions are loaded directly from pirateIB's servers; this site hosts only the app.</p>
+      <p>This is a fork of <a href="https://pestle.pirateib.su/" target="_blank" rel="noopener">Mortar &amp; Pestle</a> by pirateIB, rebuilt to work on phones and with the biggest banks. Questions are loaded directly from pirateIB's servers; this site hosts only the app.</p>
       <p><button class="link-btn" id="clear-cache">Delete downloaded banks from this device</button></p>
     </div>
   </dialog>

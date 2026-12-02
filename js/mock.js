@@ -199,7 +199,8 @@ export function initMock(ctx) {
         c.mcq ? h('li', {}, 'Choose the one answer you consider best for each question.') : h('li', {}, 'Write your answers with full working; marks may be given for correct method.'),
         c.minutes ? h('li', {}, `Time allowed: ${c.minutes} minutes.`) : null,
         h('li', {}, c.mcq ? `This paper has ${c.questions.length} questions.` : `The maximum mark for this paper is ${c.total}.`)),
-      h('p', { class: 'name' }, 'Name: ______________________________'));
+      h('p', { class: 'name' }, 'Name: ______________________________'),
+      h('p', { class: 'disclaimer' }, 'Not an official IB paper. Your predicted grade is unaffected, probably.'));
     const qs = items.map((it, i) => {
       const body = h('div', { class: 'qhtml' }); body.append(clean(it.q));
       const mk = c.questions[i].mk;

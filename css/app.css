@@ -167,18 +167,19 @@ select {
 .welcome > p { color: var(--muted); max-width: 60ch; margin: 0 0 28px; font-size: 17px; }
 .fineprint { color: var(--muted); font-size: 13px; }
 .welcome .fineprint { margin-top: 28px; }
-.bank-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 10px; }
-.bank {
-  text-align: left; padding: 14px 16px; border-radius: var(--radius); border: 1px solid var(--line);
-  background: var(--surface); display: flex; flex-direction: column; gap: 2px; transition: border-color .15s, transform .15s;
+.list-title { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
+.bank-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.bank-group { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }
+.bank-subject { font-weight: 650; padding: 8px 0; }
+.bank-variants { display: flex; flex-direction: column; }
+.bank-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; width: 100%;
+  min-height: 40px; padding: 8px 12px; border: 0; border-radius: 8px; background: none; text-align: left; font-size: 15px;
 }
-.bank:hover { border-color: var(--accent); }
-.bank:active { transform: scale(.98); }
-.bank b { font-size: 15px; }
-.bank span { color: var(--muted); font-size: 13px; }
-.bank .meta { display: flex; gap: 8px; align-items: center; }
-.bank .saved { color: var(--good); font-weight: 600; }
-.bank.current { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
+.bank-row:hover { background: var(--surface-2); }
+.bank-row.current { background: var(--accent-soft); color: var(--accent); font-weight: 600; }
+.bank-row .size { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.bank-row .saved { color: var(--good); font-size: 13px; font-weight: 600; }
 
 /* ---------- Loading ---------- */
 .loading { max-width: 420px; margin: 12vh auto; text-align: center; }
@@ -260,8 +261,8 @@ dialog.sheet[open] { display: flex; flex-direction: column; animation: pop .18s 
 dialog::backdrop { background: rgb(0 0 0 / .45); backdrop-filter: blur(2px); }
 .dialog-head { display: flex; align-items: center; justify-content: space-between; padding: 10px 10px 6px 20px; border-bottom: 1px solid var(--line); }
 .dialog-head h2 { margin: 0; font-size: 18px; }
-dialog .bank-grid, dialog .prose, dialog > p, .pdf-list, .pdf-opts { margin: 0; padding: 16px 20px; }
-dialog .bank-grid { overflow-y: auto; }
+dialog .bank-list, dialog .prose, dialog > p, .pdf-list, .pdf-opts { margin: 0; padding: 16px 20px; }
+dialog .bank-list { overflow-y: auto; border-top: 0; }
 .prose { overflow-y: auto; font-size: 15px; }
 .prose h3 { font-size: 15px; margin: 18px 0 4px; }
 .prose h3:first-child { margin-top: 0; }
@@ -351,12 +352,13 @@ dialog .bank-grid { overflow-y: auto; }
   .card-foot .spacer { display: none; }
   dialog.sheet { width: 100vw; max-width: 100vw; max-height: 92dvh; margin: auto 0 0; border-radius: 18px 18px 0 0; border-bottom: 0; padding-bottom: env(safe-area-inset-bottom); }
   dialog.sheet[open] { animation: slideup .22s ease-out; }
-  .bank-grid { grid-template-columns: 1fr 1fr; }
+  .bank-group { grid-template-columns: 1fr; gap: 0; }
+  .bank-subject { padding: 4px 0; }
+  .bank-row { padding: 10px 12px; min-height: 44px; }
   .mock-grid { grid-template-columns: 1fr 1fr; }
   .mock-actions .dialog-foot .btn { flex: 1 1 auto; }
 }
 @media (max-width: 420px) {
-  .bank-grid { grid-template-columns: 1fr; }
   .topbar { gap: 4px; padding: 0 6px; }
   .icon-btn { width: 40px; }
 }
@@ -380,6 +382,7 @@ dialog .bank-grid { overflow-y: auto; }
   #print-root .cover h1 { font-size: 24pt; }
   #print-root .cover .rules { margin: 24pt 0; padding-left: 16pt; font: 11pt/1.7 var(--font); }
   #print-root .cover .name { margin-top: 48pt; font: 12pt var(--font); }
+  #print-root .cover .disclaimer { margin-top: 120pt; font: italic 9pt var(--font); color: #777; }
   #print-root .pq h4 { font: 700 10pt var(--font); margin: 8pt 0 2pt; color: #444; }
   #print-root img { max-width: 100%; height: auto; }
   #print-root [style*="background"] { background: transparent !important; }
