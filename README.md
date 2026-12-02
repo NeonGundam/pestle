@@ -1,6 +1,6 @@
 # Pestle
 
-A faster, mobile-friendly fork of **[Mortar & Pestle](https://pestle.pirateib.su/)** by pirateIB: practise IB exam-style questions by topic, check markschemes and examiners' reports, and print your own tests.
+A faster, mobile-friendly AI slopped fork of **[Mortar & Pestle](https://pestle.pirateib.su/)** by pirateIB: practise IB exam-style questions by topic, check markschemes and examiners' reports, and print your own tests.
 
 This repo contains only the app. Question banks are downloaded straight from pirateIB's asset server and cached on the user's device.
 
