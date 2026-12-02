@@ -1,9 +1,11 @@
 import { BANKS, bankById, bankUrl } from './banks.js';
 import { prettyTopic, parseId } from './labels.js';
+import { initMock } from './mock.js';
 
 const $ = (s, el = document) => el.querySelector(s);
 const PAGE = 10;
-const REPORT_EMAIL = 'pirateib.qfz17@aleeas.com'; // listed on pirateIB's Pestle help page
+const IMG_BASE = 'https://pestle.pirateib.su/';
+const REPORT_EMAIL ='pirateib.qfz17@aleeas.com'; // listed on pirateIB's Pestle help page
 
 /* ---------- Storage helpers (never throw) ---------- */
 const store = {
@@ -66,7 +68,12 @@ function clean(html) {
       if (n.startsWith('on')) el.removeAttribute(a.name);
       else if ((n === 'href' || n === 'src' || n === 'xlink:href') && /^\s*javascript:/i.test(a.value)) el.removeAttribute(a.name);
     }
-    if (el.tagName === 'IMG') { el.loading = 'lazy'; el.decoding = 'async'; }
+    if (el.tagName === 'IMG') {
+      el.loading = 'lazy'; el.decoding = 'async';
+      // A few questions use site-relative image paths that only resolve on pirateIB's Pestle host.
+      const src = el.getAttribute('src') || '';
+      if (src && !/^(data:|blob:|https?:|\/\/)/i.test(src)) el.setAttribute('src', IMG_BASE + src.replace(/^\.?\//, ''));
+    }
     if (el.tagName === 'A') { el.target = '_blank'; el.rel = 'noopener'; }
   }
   return document.importNode(root, true);
@@ -650,22 +657,33 @@ $('#pdf-go').addEventListener('click', async () => {
   btn.disabled = true; btn.textContent = 'Preparing…';
   const fields = ['q', withMs && 'ms', withEr && 'er'].filter(Boolean);
   const items = await getHtml(S.pdf, fields);
-  const root = $('#print-root');
   const head = (i, id) => h('h3', {}, `Question ${i + 1}` + (showIds ? ` · ${id}` : ''));
   const block = (i, id, html) => { const d = h('div', { class: 'qhtml' }); d.append(clean(html)); return h('section', { class: 'pq' }, head(i, id), d); };
-  root.replaceChildren(
+  const parts = [
     h('h1', {}, `${S.bank.subject} practice test`),
     h('p', { class: 'sub' }, `${items.length} questions · made with Pestle`),
-    ...items.map((it, i) => block(i, it.id, it.q)));
-  if (withMs) root.append(h('h2', { class: 'break' }, 'Markschemes'), ...items.map((it, i) => block(i, it.id, it.ms || '<p><em>No markscheme available.</em></p>')));
-  if (withEr) root.append(h('h2', { class: 'break' }, 'Examiners’ reports'), ...items.filter((it) => it.er).map((it) => block(items.indexOf(it), it.id, it.er)));
-  root.querySelectorAll('img').forEach((img) => (img.loading = 'eager'));
-  await Promise.all([...root.querySelectorAll('img')].map((img) => img.decode().catch(() => {})));
+    ...items.map((it, i) => block(i, it.id, it.q))];
+  if (withMs) parts.push(h('h2', { class: 'break' }, 'Markschemes'), ...items.map((it, i) => block(i, it.id, it.ms || '<p><em>No markscheme available.</em></p>')));
+  if (withEr) parts.push(h('h2', { class: 'break' }, 'Examiners’ reports'), ...items.filter((it) => it.er).map((it) => block(items.indexOf(it), it.id, it.er)));
   btn.disabled = false; btn.textContent = 'Print / Save PDF';
   $('#pdf-dialog').close();
-  window.print();
+  printDoc(parts);
 });
+
+/** Puts nodes into the print-only root, waits for images, and opens the print dialog. */
+async function printDoc(nodes) {
+  const root = $('#print-root');
+  root.replaceChildren(...nodes);
+  const imgs = [...root.querySelectorAll('img')];
+  imgs.forEach((img) => (img.loading = 'eager'));
+  await Promise.all(imgs.map((img) => img.decode().catch(() => {})));
+  window.print();
+}
 addEventListener('afterprint', () => $('#print-root').replaceChildren());
+
+/* ---------- Mock papers ---------- */
+const mock = initMock({ S, $, h, getHtml, clean, printDoc, toast });
+$('#mock-btn').addEventListener('click', () => mock.open());
 
 /* ---------- Routing ---------- */
 function route() {

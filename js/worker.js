@@ -45,6 +45,20 @@ async function fromCache(url) {
   } catch { return null; }
 }
 
+// Total marks for a question: the "[N]" tags, usually inside <div class="marks">.
+// Some banks write them as bare "[N]" at the end of a paragraph instead.
+// Returns 0 when no marks are written (e.g. multiple-choice Paper 1s).
+const MARKS_DIV = /class="marks"[^>]*>\s*\[(\d{1,2})\]/g;
+const MARKS_BARE = /\[(\d{1,2})\]\s*(?=<|$)/g;
+function marksOf(html) {
+  if (!html) return 0;
+  let n = 0;
+  for (const m of html.matchAll(MARKS_DIV)) n += Number(m[1]);
+  if (n) return n;
+  for (const m of html.matchAll(MARKS_BARE)) n += Number(m[1]);
+  return n;
+}
+
 function index(records) {
   const byId = new Map();
   const items = [];
@@ -59,6 +73,7 @@ function index(records) {
       subtopics: sub.map((t) => String(t).trim()).filter(Boolean),
       ms: !!r.Markscheme,
       er: !!r['Examiners report'],
+      mk: marksOf(r.Question),
     });
   }
   return { byId, items };

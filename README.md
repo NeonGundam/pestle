@@ -10,7 +10,8 @@ This repo contains only the app. Question banks are downloaded straight from pir
 - **Cached properly:** banks are stored with the Cache API, open instantly after the first download, work offline, and show a note when pirateIB publishes a newer version.
 - **Mobile first:** filter drawer, bottom-sheet markschemes, touch-sized buttons, installable as an app.
 - **Better filters:** topics with nested subtopics, multiple papers and levels, an exam-session year range, full-text search, shuffle, "mark done" and hide-done.
-- **Print/PDF builder:** reorderable list, optional markschemes and examiners' reports, all in one print.
+- **Print/PDF builder:** pick questions, optionally add markschemes and examiners' reports, print once.
+- **Mock paper generator:** choose a paper and level, and it builds a full mock that aims for the real paper's total marks. Questions are spread across topics with shorter ones first, and it skips questions you've done. Print the paper (with a cover page) and a matching markscheme. A seed lets you recreate the same mock.
 - **No dependencies, no build step, no trackers.** Plain HTML/CSS/JS modules.
 
 ## Run locally
@@ -29,4 +30,4 @@ Push to GitHub and enable **Settings → Pages → Deploy from branch → `main`
 
 ## Credits
 
-Original app and all question data: [pirateIB](https://pirateib.sh) — Mortar & Pestle. See [ROADMAP.md](ROADMAP.md) for planned features.
+Original app and all question data: [pirateIB](https://pirateib.sh) — Mortar & Pestle.

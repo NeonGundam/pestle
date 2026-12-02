@@ -117,6 +117,7 @@
       <div class="results-bar" id="results-bar" hidden>
         <span id="results-count"></span>
         <div class="results-actions">
+          <button class="btn primary small" id="mock-btn">Mock paper</button>
           <button class="link-btn" id="add-all">Add all to PDF</button>
           <button class="link-btn" id="random-one">Random question</button>
         </div>
@@ -168,6 +169,43 @@
     </div>
   </dialog>
 
+  <dialog id="mock-dialog" class="sheet">
+    <div class="dialog-head">
+      <h2>Generate a mock paper</h2>
+      <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="mock-body">
+      <div class="mock-grid">
+        <label class="field">Paper <select id="mock-paper"></select></label>
+        <label class="field">Level <select id="mock-level"></select></label>
+        <label class="field"><span id="mock-marks-label">Total marks</span> <input id="mock-marks" type="number" min="1" max="400" inputmode="numeric"></label>
+        <label class="field">Time (minutes) <input id="mock-minutes" type="number" min="0" max="600" inputmode="numeric" placeholder="optional"></label>
+      </div>
+      <p class="fineprint" id="mock-hint"></p>
+      <label class="check"><input type="checkbox" id="mock-topics"> <span id="mock-topics-label">Only selected topics</span></label>
+      <label class="check"><input type="checkbox" id="mock-skip-done" checked> Skip questions I've marked done</label>
+      <div class="row seed-row">
+        <label for="mock-seed">Seed</label>
+        <input id="mock-seed" inputmode="numeric" autocomplete="off" size="8">
+        <button class="icon-btn" id="mock-dice" aria-label="New random seed" title="New random seed"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M9 9h.01M15 15h.01M15 9h.01M9 15h.01"/></svg></button>
+        <span class="fineprint">Same seed + settings = same paper</span>
+      </div>
+      <button class="btn primary block" id="mock-go">Generate</button>
+      <div id="mock-result"></div>
+    </div>
+    <div class="mock-actions" id="mock-actions" hidden>
+      <div class="mock-opts">
+        <label class="check"><input type="checkbox" id="mock-ids"> Show question IDs on the paper</label>
+        <label class="check"><input type="checkbox" id="mock-er"> Add examiners' reports to the markscheme</label>
+      </div>
+      <div class="dialog-foot">
+        <button class="btn" id="mock-again">Regenerate</button>
+        <button class="btn" id="mock-print-ms">Print markscheme</button>
+        <button class="btn primary" id="mock-print-paper">Print paper</button>
+      </div>
+    </div>
+  </dialog>
+
   <dialog id="help-dialog" class="sheet">
     <div class="dialog-head">
       <h2>Help</h2>
@@ -176,6 +214,8 @@
     <div class="prose">
       <h3>How do I use it?</h3>
       <p>Pick a bank, then narrow it down with the filters (on a phone, tap the filter icon at the top left). Open a question's markscheme to check your answer, mark it <strong>done</strong> to hide it next time, and add questions to the PDF list to print your own test.</p>
+      <h3>Mock papers</h3>
+      <p><em>Mock paper</em> builds a full paper of the type you pick (paper, level) from the bank. It aims for the real paper's total marks, spreads questions across topics and puts shorter questions first. Then you can print the paper and its markscheme separately. Note down the seed to make the same paper again.</p>
       <h3>Keyboard shortcuts</h3>
       <ul>
         <li><kbd>/</kbd> search · <kbd>Esc</kbd> close panels</li>
