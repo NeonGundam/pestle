@@ -1,6 +1,10 @@
 # Pestle
 
-A mobile-friendly AI slopped fork of **[Mortar & Pestle](https://pestle.pirateib.su/)** by pirateIB: practise IB exam-style questions by topic, check markschemes and examiners' reports, and print your own tests. For the grind.
+> **Unmaintained. Don't use this, don't contribute to it.**
+> No updates, no support, no issues, no pull requests: they will be ignored or closed. If it breaks, it stays broken.
+> Use the original at **[pirateib.sh](https://pirateib.sh/)**, and help the pirateIB team in any way you can instead of spending time here.
+
+A mobile-friendly AI slopped fork of Mortar & Pestle by [pirateIB](https://pirateib.sh/): practise IB exam-style questions by topic, check markschemes and examiners' reports, and print your own tests. For the grind.
 
 This repo contains only the app. Question banks are downloaded straight from pirateIB's asset server and cached on the user's device.
 
@@ -30,4 +34,4 @@ Push to GitHub and enable **Settings → Pages → Deploy from branch → `main`
 
 ## Credits
 
-Original app and all question data: [pirateIB](https://pirateib.sh) — Mortar & Pestle.
+Original app and all question data: [pirateIB](https://pirateib.sh/).

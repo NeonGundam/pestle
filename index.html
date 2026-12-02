@@ -101,11 +101,9 @@
 
     <main class="list" id="list" tabindex="-1">
       <section class="welcome" id="welcome">
-        <h1>The grind, <em>organised</em>.</h1>
-        <p>Past-paper questions sorted by topic, with the markscheme one tap away. There's a mock paper generator for when one Paper 2 a night stops feeling like enough. CAS hours not included.</p>
+        <p class="notice"><strong>Unmaintained fork.</strong> Nobody maintains this. No updates, no support, no issues, no pull requests. If it breaks, it stays broken. Use the original at <a href="https://pirateib.sh/" rel="noopener" target="_blank">pirateib.sh</a>, and put your time into helping the pirateIB team however you can instead of into this.</p>
         <h2 class="list-title">Pick something to grind</h2>
         <ul class="bank-list" id="bank-grid"></ul>
-        <p class="fineprint">Questions come from <a href="https://pirateib.sh" rel="noopener" target="_blank">pirateIB</a>'s Mortar &amp; Pestle. Each bank downloads once and then stays on your device, so it opens faster than your EE supervisor replies to emails.</p>
       </section>
 
       <section class="loading" id="loading" hidden aria-live="polite">
@@ -213,21 +211,17 @@
       <button class="icon-btn" data-close aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
     </div>
     <div class="prose">
-      <h3>How do I use it?</h3>
-      <p>Pick a bank, then narrow it down with the filters (on a phone, tap the filter icon at the top left). Open a question's markscheme to check your answer, mark it <strong>done</strong> to hide it next time, and add questions to the PDF list to print your own test. Repeat until May.</p>
-      <h3>Mock papers</h3>
-      <p><em>Mock paper</em> builds a full paper of the type you pick (paper, level) from the bank. It aims for the real paper's total marks, spreads questions across topics and puts shorter questions first. Then you can print the paper and its markscheme separately. Note down the seed to make the same paper again.</p>
+      <h3>About this fork</h3>
+      <p ><strong>Unmaintained fork.</strong> Nobody maintains this. No updates, no support, no issues, no pull requests. If it breaks, it stays broken. Use the original at <a href="https://pirateib.sh/" rel="noopener" target="_blank">pirateib.sh</a>, and put your time into helping the pirateIB team however you can instead of into this.</p>
+      <h3>Using it</h3>
+      <p>Pick a bank, filter it, check answers against the markscheme, mark questions done, add them to the PDF list to print. <em>Mock paper</em> builds a full paper of a chosen type and a matching markscheme; the same seed gives the same paper.</p>
       <h3>Keyboard shortcuts</h3>
       <ul>
         <li><kbd>/</kbd> search · <kbd>Esc</kbd> close panels</li>
         <li><kbd>j</kbd>/<kbd>k</kbd> next / previous question · <kbd>m</kbd> markscheme · <kbd>d</kbd> mark done · <kbd>p</kbd> add to PDF</li>
       </ul>
-      <h3>Why is the first load slow?</h3>
-      <p>Banks are single files of 1–100 MB (pictures are embedded in them). The first download takes a moment (less time than a TOK essay, more than a coffee). After that the bank is stored on your device and opens almost instantly, even offline. If pirateIB updates a bank, you'll see a note offering the new version.</p>
-      <h3>Something's wrong with a question</h3>
-      <p>Use <em>Report problem</em> on the question. It opens an email to the pirateIB team, who maintain the question data.</p>
-      <h3>Where does this come from?</h3>
-      <p>This is a fork of <a href="https://pestle.pirateib.su/" target="_blank" rel="noopener">Mortar &amp; Pestle</a> by pirateIB, rebuilt to work on phones and with the biggest banks. Questions are loaded directly from pirateIB's servers; this site hosts only the app.</p>
+      <h3>A question is broken</h3>
+      <p>Nobody here will fix it. The question data belongs to pirateIB: see <a href="https://pirateib.sh/" rel="noopener" target="_blank">pirateib.sh</a>.</p>
       <p><button class="link-btn" id="clear-cache">Delete downloaded banks from this device</button></p>
     </div>
   </dialog>

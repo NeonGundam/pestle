@@ -167,6 +167,11 @@ select {
 .welcome > p { color: var(--muted); max-width: 60ch; margin: 0 0 28px; font-size: 17px; }
 .fineprint { color: var(--muted); font-size: 13px; }
 .welcome .fineprint { margin-top: 28px; }
+.notice {
+  margin: 0 0 28px; padding: 14px 16px; border-radius: 10px; border: 1px solid var(--accent);
+  background: var(--accent-soft); font-size: 15px; line-height: 1.5;
+}
+.notice strong { color: var(--accent); }
 .list-title { font-size: 12px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 0 0 8px; }
 .bank-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .bank-group { display: grid; grid-template-columns: 200px minmax(0, 1fr); gap: 4px 16px; padding: 10px 0; border-bottom: 1px solid var(--line); }

@@ -14,7 +14,6 @@ document.addEventListener('error', (e) => {
   const next = Number(img.dataset.host) + 1;
   if (next < IMG_HOSTS.length) { img.dataset.host = String(next); img.src = IMG_HOSTS[next] + img.dataset.path; }
 }, true);
-const REPORT_EMAIL ='pirateib.qfz17@aleeas.com'; // listed on pirateIB's Pestle help page
 
 /* ---------- Storage helpers (never throw) ---------- */
 const store = {
@@ -472,7 +471,7 @@ $('#cards').addEventListener('click', (e) => {
     case 'done': toggleDone(id, c); break;
     case 'pdf': togglePdf(id, c); break;
     case 'more': toggleMenu(btn, id); break;
-    case 'report': report(id); break;
+    case 'report': report(); break;
     case 'copy': copyId(id); break;
   }
 });
@@ -484,17 +483,15 @@ function toggleMenu(btn, id) {
   if (open) return;
   wrap.append(h('div', { class: 'menu-pop', role: 'menu' },
     h('button', { role: 'menuitem', 'data-act': 'copy' }, 'Copy question ID'),
-    h('button', { role: 'menuitem', 'data-act': 'report' }, 'Report problem…')));
+    h('button', { role: 'menuitem', 'data-act': 'report' }, 'Report problem (pirateib.sh)')));
 }
 document.addEventListener('click', (e) => { if (!e.target.closest('.menu')) document.querySelectorAll('.menu-pop').forEach((p) => p.remove()); });
 
 function copyId(id) {
   navigator.clipboard?.writeText(id).then(() => toast('Copied ' + id), () => toast(id));
 }
-function report(id) {
-  const subject = `Pestle report: ${S.bank.file.replace('.json', '')} — ${id}`;
-  const body = `Question: ${id}\nBank: ${S.bank.file}\nIssue (missing image / missing part / wrong topic / other):\n\n`;
-  location.href = `mailto:${REPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+function report() {
+  window.open('https://pirateib.sh/', '_blank', 'noopener');
 }
 
 function toggleDone(id, c) {
