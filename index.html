@@ -101,7 +101,7 @@
 
     <main class="list" id="list" tabindex="-1">
       <section class="welcome" id="welcome">
-        <p class="notice"><strong>Unmaintained fork.</strong> Nobody maintains this. No updates, no support, no issues, no pull requests. If it breaks, it stays broken. Use the original at <a href="https://pirateib.sh/" rel="noopener" target="_blank">pirateib.sh</a>, and put your time into helping the pirateIB team however you can instead of into this.</p>
+        <p class="notice"><strong>Unmaintained AI slop.</strong> This fork was generated with AI and nobody maintains it. No updates, no support, no issues, no pull requests. If it breaks, it stays broken. Use the original at <a href="https://pirateib.sh/" rel="noopener" target="_blank">pirateib.sh</a>, and put your time into helping the pirateIB team however you can instead of into this.</p>
         <h2 class="list-title">Pick something to grind</h2>
         <ul class="bank-list" id="bank-grid"></ul>
       </section>
@@ -115,6 +115,7 @@
 
       <div class="results-bar" id="results-bar" hidden>
         <span id="results-count"></span>
+        <span class="tally" id="mcq-tally" hidden></span>
         <div class="results-actions">
           <button class="btn primary small" id="mock-btn">Mock paper</button>
           <button class="link-btn" id="add-all">Add all to PDF</button>
@@ -212,17 +213,21 @@
     </div>
     <div class="prose">
       <h3>About this fork</h3>
-      <p ><strong>Unmaintained fork.</strong> Nobody maintains this. No updates, no support, no issues, no pull requests. If it breaks, it stays broken. Use the original at <a href="https://pirateib.sh/" rel="noopener" target="_blank">pirateib.sh</a>, and put your time into helping the pirateIB team however you can instead of into this.</p>
+      <p><strong>Unmaintained AI slop.</strong> This fork was generated with AI and nobody maintains it. No updates, no support, no issues, no pull requests. If it breaks, it stays broken. Use the original at <a href="https://pirateib.sh/" rel="noopener" target="_blank">pirateib.sh</a>, and put your time into helping the pirateIB team however you can instead of into this.</p>
       <h3>Using it</h3>
-      <p>Pick a bank, filter it, check answers against the markscheme, mark questions done, add them to the PDF list to print. <em>Mock paper</em> builds a full paper of a chosen type and a matching markscheme; the same seed gives the same paper.</p>
+      <p>Pick a bank, filter it, check answers against the markscheme (multiple choice: tap an option), mark questions done, add them to the PDF list to print. <em>Mock paper</em> builds a full paper of a chosen type and a matching markscheme; the same seed gives the same paper.</p>
       <h3>Keyboard shortcuts</h3>
       <ul>
         <li><kbd>/</kbd> search · <kbd>Esc</kbd> close panels</li>
         <li><kbd>j</kbd>/<kbd>k</kbd> next / previous question · <kbd>m</kbd> markscheme · <kbd>d</kbd> mark done · <kbd>p</kbd> add to PDF</li>
+        <li><kbd>1</kbd>–<kbd>4</kbd> answer A–D on multiple choice</li>
       </ul>
       <h3>A question is broken</h3>
       <p>Nobody here will fix it. The question data belongs to pirateIB: see <a href="https://pirateib.sh/" rel="noopener" target="_blank">pirateib.sh</a>.</p>
-      <p><button class="link-btn" id="clear-cache">Delete downloaded banks from this device</button></p>
+      <h3>Storage</h3>
+      <p id="storage-used"></p>
+      <p>To remove a single downloaded bank, open the bank picker and use the bin icon next to it.</p>
+      <p><button class="btn" id="wipe-all">Delete everything this site stored</button></p>
     </div>
   </dialog>
 

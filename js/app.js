@@ -61,6 +61,7 @@ const S = {
   answer: { id: null, tab: 'ms' },
   active: null,
   seed: 1,
+  mcq: {}, // id -> letter picked
 };
 const defaultFilters = () => ({ papers: [], levels: [], yearFrom: '', yearTo: '', topics: [], subs: [], hideDone: false, onlyPdf: false, sort: 'newest' });
 
@@ -89,7 +90,46 @@ function clean(html) {
     }
     if (el.tagName === 'A') { el.target = '_blank'; el.rel = 'noopener'; }
   }
+  structure(root);
   return document.importNode(root, true);
+}
+
+// Banks use two layouts for question parts. Both become one grid row:
+// [label] [body] [marks], so marks sit at the right, level with the first line.
+const MARK_RE = /^\[\d{1,3}\]$/;
+function part(el, labelText, nodes, marksText) {
+  const lab = document.createElement('div');
+  lab.className = 'qn-label';
+  lab.textContent = (labelText || '').replace(/\s+/g, ' ').trim();
+  const body = document.createElement('div');
+  body.className = 'qn-body';
+  body.append(...nodes);
+  const mk = document.createElement('div');
+  mk.className = 'qn-marks';
+  mk.textContent = (marksText || '').replace(/\s+/g, '');
+  el.replaceChildren(lab, body, mk);
+  el.classList.add('qpart');
+  if (!lab.textContent) el.classList.add('no-label');
+}
+function structure(root) {
+  // 2025-style: .t_qn_question_content > .qn_code_number + .qc_body + .qc_marks_available
+  for (const q of root.querySelectorAll('.t_qn_question_content')) {
+    const label = q.querySelector(':scope > .qn_code_number');
+    const marks = q.querySelector(':scope > .qc_marks_available');
+    part(q, label?.textContent, [...q.childNodes].filter((n) => n !== label && n !== marks), marks?.textContent);
+  }
+  // Older style: .question > content… + .marks + .question_part_label (after the text)
+  for (const q of root.querySelectorAll('.question, .specification')) {
+    if (q.classList.contains('qpart')) continue;
+    const label = q.querySelector(':scope > .question_part_label');
+    let marks = q.querySelector(':scope > .marks');
+    if (!marks) {
+      const last = [...q.children].reverse().find((c) => c !== label && c.textContent.trim());
+      if (last && MARK_RE.test(last.textContent.trim())) marks = last;
+    }
+    if (!label && !marks) continue;
+    part(q, label?.textContent, [...q.childNodes].filter((n) => n !== label && n !== marks), marks?.textContent);
+  }
 }
 
 /* ---------- Small UI helpers ---------- */
@@ -117,6 +157,7 @@ const fmtMB = (b) => (b / 1e6).toFixed(b > 1e7 ? 0 : 1) + ' MB';
 /* ---------- Bank picker ---------- */
 async function savedBanks() {
   try {
+    if (!(await caches.has('pestle-banks-v1'))) return new Set();
     const keys = await (await caches.open('pestle-banks-v1')).keys();
     return new Set(keys.map((r) => r.url));
   } catch { return new Set(); }
@@ -129,13 +170,26 @@ async function renderBankGrids() {
       h('span', { class: 'bank-subject' }, subject),
       h('div', { class: 'bank-variants' }, BANKS.filter((b) => b.subject === subject).map((b) => {
         const isSaved = saved.has(bankUrl(b));
-        return h('button', { class: 'bank-row' + (S.bank?.id === b.id ? ' current' : ''), 'data-bank': b.id },
-          h('span', { class: 'bank-label' }, b.label || 'All questions'),
-          isSaved ? h('span', { class: 'saved' }, '✓ on device') : h('span', { class: 'size' }, `${b.mb} MB`));
+        return h('div', { class: 'bank-item' },
+          h('button', { class: 'bank-row' + (S.bank?.id === b.id ? ' current' : ''), 'data-bank': b.id },
+            h('span', { class: 'bank-label' }, b.label || 'All questions'),
+            isSaved ? h('span', { class: 'saved' }, '✓ on device') : h('span', { class: 'size' }, `${b.mb} MB`)),
+          isSaved ? h('button', { class: 'icon-btn bank-del', 'data-del': b.id, 'aria-label': `Delete downloaded ${b.subject} ${b.label} bank`.trim(), title: 'Delete from this device' },
+            icon('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>')) : h('span', { class: 'bank-del-slot', 'aria-hidden': 'true' }));
       })))));
   }
 }
-document.addEventListener('click', (e) => {
+document.addEventListener('click', async (e) => {
+  const del = e.target.closest('[data-del]');
+  if (del) {
+    const b = bankById(del.dataset.del);
+    if (!confirm(`Delete the downloaded ${b.subject}${b.label ? ' (' + b.label + ')' : ''} bank from this device? It will download again (${b.mb} MB) next time you open it. Done marks and PDF lists are kept.`)) return;
+    try { await (await caches.open('pestle-banks-v1')).delete(bankUrl(b)); } catch {}
+    toast('Deleted from this device');
+    renderBankGrids();
+    updateStorage();
+    return;
+  }
   const b = e.target.closest('[data-bank]');
   if (!b) return;
   $('#bank-dialog').close();
@@ -204,6 +258,7 @@ function onLoaded(items, cached) {
   S.meta = new Map(items.map((it, i) => [it.id, { ...parseId(it.id), order: i }]));
   S.done = new Set(store.get(`pestle:done:${S.bank.id}`, []));
   S.pdf = store.get(`pestle:pdf:${S.bank.id}`, []).filter((id) => S.byId.has(id));
+  S.mcq = store.get(`pestle:mcq:${S.bank.id}`, {});
   S.f = { ...defaultFilters(), ...store.get(`pestle:f:${S.bank.id}`, {}) };
   S.searchIds = null;
   $('#search').value = '';
@@ -288,7 +343,7 @@ function renderFilters() {
       h('label', { class: 'check', title: s.sub },
         h('input', { type: 'checkbox', checked: S.f.subs.includes(s.sub), 'data-sub': s.sub }),
         h('span', { class: 'lbl' }, prettyTopic(s.sub)),
-        h('span', { class: 'n' }, String(s.n))))));
+        h('span', { class: 'n', 'data-cs': s.sub }, String(s.n))))));
     if (!node.topic) return h('div', { class: 'topic open' }, h('div', { class: 'topic-row' }, h('span', { class: 'check' }, h('span', { class: 'lbl' }, 'Other subtopics'))), subs);
     return h('div', { class: 'topic' + (open ? ' open' : '') },
       h('div', { class: 'topic-row' },
@@ -296,13 +351,30 @@ function renderFilters() {
         h('label', { class: 'check', title: node.topic },
           h('input', { type: 'checkbox', checked: S.f.topics.includes(node.topic), 'data-topic': node.topic }),
           h('span', { class: 'lbl' }, prettyTopic(node.topic)),
-          h('span', { class: 'n' }, String(node.n)))),
+          h('span', { class: 'n', 'data-ct': node.topic }, String(node.n)))),
       subs);
   }));
 
+  updateCounts();
   $('#hide-done').checked = S.f.hideDone;
   $('#only-pdf').checked = S.f.onlyPdf;
   $('#sort').value = S.f.sort;
+}
+
+/** Topic counts show progress once you've marked some done: "3/29". */
+function updateCounts() {
+  const dt = new Map(), ds = new Map();
+  for (const id of S.done) {
+    const it = S.byId.get(id);
+    if (!it) continue;
+    for (const t of it.topics) dt.set(t, (dt.get(t) || 0) + 1);
+    for (const x of it.subtopics) ds.set(x, (ds.get(x) || 0) + 1);
+  }
+  for (const node of S.topicTree) {
+    const set = (el, d, n) => { if (el) { el.textContent = d ? `${d}/${n}` : String(n); el.classList.toggle('has-done', !!d); } };
+    if (node.topic) set($(`[data-ct="${CSS.escape(node.topic)}"]`), dt.get(node.topic), node.n);
+    for (const s of node.subs) set($(`[data-cs="${CSS.escape(s.sub)}"]`), ds.get(s.sub), s.n);
+  }
 }
 
 function saveFilters() { store.set(`pestle:f:${S.bank.id}`, S.f); }
@@ -375,6 +447,7 @@ function applyFilters() {
   S.results = out;
   const nDone = out.reduce((n, id) => n + S.done.has(id), 0);
   $('#results-count').textContent = `${out.length.toLocaleString()} question${out.length === 1 ? '' : 's'}` + (nDone ? ` · ${nDone} done` : '');
+  updateTally();
   $('#filters-count').textContent = out.length.toLocaleString();
   $('#results-bar').hidden = false;
   $('#empty').hidden = out.length > 0;
@@ -445,18 +518,75 @@ function card({ id, q }) {
   const topicText = [...it.subtopics.length ? it.subtopics : it.topics].map(prettyTopic).join(' · ');
   const body = h('div', { class: 'qhtml' });
   body.append(clean(q));
-  return h('article', { class: 'card' + (done ? ' is-done' : ''), 'data-id': id, tabIndex: -1 },
+  if (it.ans) markOptions(body);
+  const answerUi = it.ans
+    ? h('div', { class: 'mcq', role: 'group', 'aria-label': 'Your answer' },
+        ['A', 'B', 'C', 'D'].map((L) => h('button', { class: 'btn opt', 'data-act': 'pick', 'data-opt': L, 'aria-label': 'Answer ' + L }, L)),
+        h('span', { class: 'mcq-result', 'aria-live': 'polite' }))
+    : h('button', { class: 'btn', 'data-act': 'ms', disabled: !it.ms }, 'Markscheme');
+  const el = h('article', { class: 'card' + (done ? ' is-done' : '') + (it.ans ? ' is-mcq' : ''), 'data-id': id, tabIndex: -1 },
     h('header', { class: 'card-head' }, h('h3', {}, id), h('div', { class: 'tags' }, tags)),
     topicText ? h('p', { class: 'card-topics' }, topicText) : null,
     body,
     h('footer', { class: 'card-foot' },
-      h('button', { class: 'btn', 'data-act': 'ms', disabled: !it.ms }, 'Markscheme'),
-      h('button', { class: 'btn', 'data-act': 'er', disabled: !it.er }, 'Examiners’ report'),
-      h('span', { class: 'spacer' }),
-      h('button', { class: 'btn done' + (done ? ' on' : ''), 'data-act': 'done', 'aria-pressed': String(done) }, done ? '✓ Done' : 'Mark done'),
-      h('button', { class: 'btn' + (inPdf ? ' on' : ''), 'data-act': 'pdf', 'aria-pressed': String(inPdf) }, inPdf ? '✓ In PDF' : 'Add to PDF'),
-      h('div', { class: 'menu' },
-        h('button', { class: 'btn', 'data-act': 'more', 'aria-label': 'More actions', 'aria-haspopup': 'true' }, icon('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>')))));
+      h('div', { class: 'foot-l' },
+        answerUi,
+        it.er ? h('button', { class: 'btn', 'data-act': 'er' }, it.ans ? 'Report' : 'Examiners’ report') : null),
+      h('div', { class: 'foot-r' },
+        h('button', { class: 'btn done' + (done ? ' on' : ''), 'data-act': 'done', 'aria-pressed': String(done) }, done ? '✓ Done' : 'Mark done'),
+        h('button', { class: 'btn' + (inPdf ? ' on' : ''), 'data-act': 'pdf', 'aria-pressed': String(inPdf) }, inPdf ? '✓ In PDF' : 'Add to PDF'),
+        h('div', { class: 'menu' },
+          h('button', { class: 'btn', 'data-act': 'more', 'aria-label': 'More actions', 'aria-haspopup': 'true' }, icon('<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'))))));
+  if (it.ans) showMcq(el, id);
+  return el;
+}
+
+/* ---------- Multiple choice ---------- */
+// Find the A–D option lines in the question so they can be tapped and marked.
+function markOptions(body) {
+  const found = new Map();
+  for (const el of body.querySelectorAll('p, li, td')) {
+    if (el.querySelector('p, li, td')) continue;
+    const m = el.textContent.replace(/\u00a0/g, ' ').trim().match(/^([A-D])(?:[.)]|$)/);
+    if (m && !found.has(m[1])) found.set(m[1], el);
+  }
+  if (found.size !== 4) return; // options are probably an image; the buttons still work
+  for (const [L, el] of found) { el.classList.add('mcq-opt'); el.dataset.opt = L; el.dataset.act = 'pick'; }
+}
+function showMcq(c, id) {
+  const pick = S.mcq[id], ans = S.byId.get(id).ans;
+  c.classList.toggle('answered', !!pick);
+  for (const el of c.querySelectorAll('[data-opt]')) {
+    el.classList.toggle('right', !!pick && el.dataset.opt === ans);
+    el.classList.toggle('wrong', !!pick && el.dataset.opt === pick && pick !== ans);
+    if (el.tagName === 'BUTTON') el.disabled = !!pick;
+  }
+  const r = c.querySelector('.mcq-result');
+  r.replaceChildren();
+  if (pick) r.append(pick === ans ? '✓ Correct' : `✗ It’s ${ans}`, ' ', h('button', { class: 'link-btn', 'data-act': 'unpick' }, 'Retry'));
+}
+function pickMcq(id, L, c) {
+  if (S.mcq[id]) return;
+  S.mcq[id] = L;
+  store.set(`pestle:mcq:${S.bank.id}`, S.mcq);
+  showMcq(c, id);
+  updateTally();
+}
+function unpickMcq(id, c) {
+  delete S.mcq[id];
+  store.set(`pestle:mcq:${S.bank.id}`, S.mcq);
+  showMcq(c, id);
+  updateTally();
+}
+function updateTally() {
+  let n = 0, right = 0;
+  for (const id of S.results) {
+    const p = S.mcq[id];
+    if (p) { n++; if (p === S.byId.get(id).ans) right++; }
+  }
+  const t = $('#mcq-tally');
+  t.hidden = !n;
+  t.textContent = n ? `Multiple choice: ${right}/${n} correct` : '';
 }
 
 $('#cards').addEventListener('click', (e) => {
@@ -467,6 +597,8 @@ $('#cards').addEventListener('click', (e) => {
   if (!btn) return;
   const id = c.dataset.id;
   switch (btn.dataset.act) {
+    case 'pick': pickMcq(id, btn.dataset.opt, c); break;
+    case 'unpick': unpickMcq(id, c); break;
     case 'ms': case 'er': openAnswer(id, btn.dataset.act); break;
     case 'done': toggleDone(id, c); break;
     case 'pdf': togglePdf(id, c); break;
@@ -504,6 +636,7 @@ function toggleDone(id, c) {
     const b = c.querySelector('[data-act="done"]');
     b.classList.toggle('on', on); b.setAttribute('aria-pressed', String(on)); b.textContent = on ? '✓ Done' : 'Mark done';
   }
+  updateCounts();
   if (on) toast(S.f.hideDone ? 'Ground. It’ll be hidden next time you filter.' : DONE_QUIPS[S.done.size % DONE_QUIPS.length]);
 }
 
@@ -577,6 +710,7 @@ document.addEventListener('keydown', (e) => {
   else if (k === 'r' && id && S.byId.get(id).er) openAnswer(id, 'er');
   else if (k === 'd' && id) toggleDone(id);
   else if (k === 'p' && id) togglePdf(id);
+  else if (/^[1-4]$/.test(k) && id && S.byId.get(id).ans) pickMcq(id, 'ABCD'[Number(k) - 1], S.active);
 });
 
 /* ---------- Answer panel ---------- */
@@ -588,6 +722,7 @@ async function openAnswer(id, tab) {
   if (c) setActive(c, false);
   $('#answer').hidden = false;
   $('#layout').classList.add('answer-open');
+  if (matchMedia('(max-width: 860px)').matches) $('#scrim').hidden = false;
   $('#answer-for').textContent = id;
   $('#tab-ms').disabled = !it.ms;
   $('#tab-er').disabled = !it.er;
@@ -600,6 +735,7 @@ async function openAnswer(id, tab) {
   body.scrollTop = 0;
 }
 function closeAnswer() {
+  if (!$('#filters').classList.contains('open')) $('#scrim').hidden = true;
   $('#answer').hidden = true;
   $('#layout').classList.remove('answer-open');
   S.answer.id = null;
@@ -620,21 +756,44 @@ function closeFilters() {
   $('#filters-btn').setAttribute('aria-expanded', 'false');
 }
 $('#filters-btn').addEventListener('click', () => (S.bank ? openFilters() : $('#bank-dialog').showModal()));
-$('#scrim').addEventListener('click', closeFilters);
+$('#scrim').addEventListener('click', () => ($('#filters').classList.contains('open') ? closeFilters() : closeAnswer()));
 
 /* ---------- Dialogs ---------- */
 for (const d of document.querySelectorAll('dialog')) {
   d.addEventListener('click', (e) => { if (e.target === d || e.target.closest('[data-close]')) d.close(); });
 }
 $('#bank-btn').addEventListener('click', () => { renderBankGrids(); $('#bank-dialog').showModal(); });
-$('#help-btn').addEventListener('click', () => $('#help-dialog').showModal());
-$('#clear-cache').addEventListener('click', async () => {
-  if (!confirm('Delete all downloaded question banks from this device? They will be downloaded again next time you open them.')) return;
-  try { await caches.delete('pestle-banks-v1'); } catch {}
-  toast('Downloaded banks deleted');
-  renderBankGrids();
+$('#help-btn').addEventListener('click', () => { updateStorage(); $('#help-dialog').showModal(); });
+
+async function updateStorage() {
+  try {
+    const { usage } = await navigator.storage.estimate();
+    $('#storage-used').textContent = `This site is using about ${fmtMB(usage || 0)} on this device.`;
+  } catch { $('#storage-used').textContent = ''; }
+}
+$('#wipe-all').addEventListener('click', async () => {
+  if (!confirm('Delete everything this site stored on this device?\n\nDownloaded banks, done marks, multiple-choice answers, PDF lists, filters and settings will all be removed. The page then reloads.')) return;
+  try { for (const k of await caches.keys()) if (k.startsWith('pestle-')) await caches.delete(k); } catch {}
+  try { for (const k of Object.keys(localStorage)) if (k.startsWith('pestle:')) localStorage.removeItem(k); } catch {}
+  try { sessionStorage.clear(); } catch {}
+  try {
+    const scope = new URL('./', location.href).href;
+    for (const r of (await navigator.serviceWorker?.getRegistrations()) || []) if (r.scope === scope) await r.unregister();
+  } catch {}
+  location.replace(location.pathname);
 });
 $('#update-btn').addEventListener('click', () => S.bank && loadBank(S.bank.id, true));
+
+/* ---------- Logo always goes to the landing page ---------- */
+$('.brand').addEventListener('click', (e) => {
+  e.preventDefault();
+  closeFilters();
+  document.querySelectorAll('dialog[open]').forEach((d) => d.close());
+  if (location.hash) history.pushState(null, '', location.pathname + location.search);
+  showWelcome();
+  scrollTo({ top: 0 });
+});
+addEventListener('popstate', route);
 
 /* ---------- Theme ---------- */
 $('#theme-btn').addEventListener('click', () => {

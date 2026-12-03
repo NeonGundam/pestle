@@ -18,7 +18,10 @@ export function prettyTopic(slug) {
   const m = s.match(/^(?:([a-z]{1,8})-)?(\d+(?:-\d+)*)(?:-(.+))?$/);
   if (!m) {
     const letter = s.match(/^([a-z])-(.+)$/); // "a-space-time-and-motion" → "A · Space time and motion"
-    return letter ? `${letter[1].toUpperCase()} · ${sentence(letter[2])}` : sentence(s);
+    if (letter) return `${letter[1].toUpperCase()} · ${sentence(letter[2])}`;
+    const opt = s.match(/^(option|section|unit|part|paper)-([a-z])-(.+)$/); // "option-a-relativity" → "Option A: Relativity"
+    if (opt) return `${opt[1][0].toUpperCase()}${opt[1].slice(1)} ${opt[2].toUpperCase()}: ${sentence(opt[3])}`;
+    return sentence(s);
   }
   const [, pre, nums, rest] = m;
   const n = nums.split('-').join('.');

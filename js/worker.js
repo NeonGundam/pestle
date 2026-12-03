@@ -59,6 +59,14 @@ function marksOf(html) {
   return n;
 }
 
+// Multiple-choice markschemes are just the letter ("<p>D</p>"). Returns it, or '' for anything else.
+function mcqAnswer(html) {
+  if (!html || html.length > 400) return '';
+  const t = html.replace(/<[^>]+>/g, '').replace(/&nbsp;/g, ' ').trim();
+  const m = t.match(/^([A-D])\.?$/i);
+  return m ? m[1].toUpperCase() : '';
+}
+
 function index(records) {
   const byId = new Map();
   const items = [];
@@ -74,6 +82,7 @@ function index(records) {
       ms: !!r.Markscheme,
       er: !!r['Examiners report'],
       mk: marksOf(r.Question),
+      ans: mcqAnswer(r.Markscheme),
     });
   }
   return { byId, items };
